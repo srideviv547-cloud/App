@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project]
+name = "task-manager"
+version = "1.0.0"
+description = "A CLI task manager with JSON persistence"
+readme = "README.md"
+requires-python = ">=3.9"
+
+[project.scripts]
+task-manager = "task_manager.cli:main"
+task-manager-web = "task_manager.web:run_server"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v --tb=short"

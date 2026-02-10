@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header>
+    <h1>Tasks</h1>
+    <p class="subtitle">Add, complete, and manage your tasks</p>
+</header>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <form action="{{ url_for('add_task') }}" method="post" class="add-form">
+        <div class="form-row">
+            <input
+                type="text"
+                name="title"
+                placeholder="What needs to be done?"
+                required
+                autofocus
+            >
+            <button type="submit">Add</button>
+        </div>
+        <input
+            type="text"
+            name="description"
+            placeholder="Description (optional)"
+            style="width: 100%;"
+        >
+    </form>
+</div>
+
+<div class="filters">
+    <a href="{{ url_for('index') }}" class="{{ 'active' if filter == 'all' else '' }}">All</a>
+    <a href="{{ url_for('index', filter='pending') }}" class="{{ 'active' if filter == 'pending' else '' }}">Pending</a>
+    <a href="{{ url_for('index', filter='completed') }}" class="{{ 'active' if filter == 'completed' else '' }}">Completed</a>
+</div>
+
+<div class="card">
+    {% if tasks %}
+    <div class="task-list">
+        {% for task in tasks %}
+        <div class="task {{ 'completed' if task.completed else '' }}">
+            {% if not task.completed %}
+            <form action="{{ url_for('complete_task', task_id=task.id) }}" method="post" class="inline">
+                <button type="submit" class="task-check" aria-label="Mark complete"></button>
+            </form>
+            {% else %}
+            <div class="task-check"></div>
+            {% endif %}
+            <div class="task-body">
+                <div class="task-title">{{ task.title }}</div>
+                {% if task.description %}
+                <div class="task-desc">{{ task.description }}</div>
+                {% endif %}
+            </div>
+            <div class="task-actions">
+                <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post" class="inline"
+                    onsubmit="return confirm('Delete this task?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        {% if filter == 'all' %}
+        No tasks yet. Add one above!
+        {% elif filter == 'pending' %}
+        No pending tasks. Nice work!
+        {% else %}
+        No completed tasks yet.
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
